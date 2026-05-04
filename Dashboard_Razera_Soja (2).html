@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Razera — Dashboard Soja 2025/2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07090f; --s1:#0d1117; --s2:#111824;
+  --bdr:#1c2a3e; --gold:#f5a800; --g2:#c87e00;
+  --grn:#22c55e; --blu:#3b82f6; --prp:#a78bfa; --amb:#f59e0b;
+  --txt:#dde4ef; --mut:#4a6080; --txt2:#8fa3be;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:"Barlow",sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;}
+
+/* HEADER */
+header{
+  background:linear-gradient(135deg,#08101e 0%,#0d1520 50%,#08101e 100%);
+  border-bottom:2px solid var(--gold);
+  padding:0 32px;height:72px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:200;
+  box-shadow:0 4px 40px rgba(245,168,0,.2);
+}
+.hl{display:flex;align-items:center;gap:18px;}
+.logo-wrap{
+  background:#000;
+  border-radius:10px;
+  padding:4px 10px;
+  border:1px solid rgba(245,168,0,.25);
+  display:flex;align-items:center;
+}
+.logo-img{height:46px;width:auto;object-fit:contain;display:block;}
+.vl{width:1px;height:36px;background:var(--bdr);}
+.htitle{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-weight:800;color:#fff;letter-spacing:.05em;line-height:1.1;}
+.hsub{font-size:10px;color:var(--mut);margin-top:3px;letter-spacing:.09em;text-transform:uppercase;}
+.hr{display:flex;align-items:center;gap:10px;}
+.pill{padding:5px 14px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;}
+.pg{background:rgba(245,168,0,.12);color:var(--gold);border:1px solid rgba(245,168,0,.28);}
+.pgrn{background:rgba(34,197,94,.1);color:var(--grn);border:1px solid rgba(34,197,94,.22);}
+
+/* LAYOUT */
+.wrap{padding:22px 32px;max-width:1560px;margin:0 auto;}
+.sec{font-size:10px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.13em;margin-bottom:12px;display:flex;align-items:center;gap:10px;}
+.sec::after{content:"";flex:1;height:1px;background:var(--bdr);}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px;}
+.kpi{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:16px 18px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s;cursor:default;}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.5);}
+.kpi-bar{position:absolute;top:0;left:0;right:0;height:3px;border-radius:10px 10px 0 0;}
+.ki{position:absolute;right:14px;top:12px;font-size:26px;opacity:.09;}
+.kl{font-size:9px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.13em;margin-bottom:9px;}
+.kv{font-family:"Barlow Condensed",sans-serif;font-size:29px;font-weight:800;line-height:1;}
+.ks{font-size:10px;color:var(--mut);margin-top:5px;}
+
+/* PROGRESS */
+.prog{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:14px 22px;margin-bottom:20px;display:flex;align-items:center;gap:18px;}
+.pl{font-size:9.5px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.11em;white-space:nowrap;}
+.pt{flex:1;height:10px;background:#0d1826;border-radius:99px;overflow:hidden;}
+.pf{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--grn));transition:width 1.2s ease;}
+.pv{font-family:"Barlow Condensed",sans-serif;font-size:23px;font-weight:800;color:var(--grn);min-width:48px;text-align:right;}
+.pd{font-size:10px;color:var(--mut);white-space:nowrap;}
+
+/* CHARTS */
+.cg{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;margin-bottom:20px;}
+.card{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:18px 20px;}
+.ch{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+.ct{font-family:"Barlow Condensed",sans-serif;font-size:12px;font-weight:700;color:#b8cde0;text-transform:uppercase;letter-spacing:.09em;display:flex;align-items:center;gap:8px;}
+.dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.filt{display:flex;gap:5px;}
+.fb{background:#0c1726;border:1px solid var(--bdr);color:var(--mut);padding:4px 11px;border-radius:5px;font-size:10px;font-weight:600;cursor:pointer;transition:all .15s;font-family:"Barlow",sans-serif;letter-spacing:.04em;}
+.fb.on,.fb:hover{background:rgba(245,168,0,.11);border-color:rgba(245,168,0,.35);color:var(--gold);}
+.cw{height:228px;position:relative;}
+
+/* TABLE */
+.tcard{background:var(--s1);border:1px solid var(--bdr);border-radius:10px;padding:18px 20px;margin-bottom:20px;}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;min-width:740px;}
+thead tr{border-bottom:2px solid var(--bdr);}
+th{font-size:9px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.11em;padding:7px 12px;text-align:left;white-space:nowrap;}
+th.r{text-align:right;}
+tbody tr{border-bottom:1px solid rgba(28,42,62,.7);transition:background .12s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:rgba(245,168,0,.04);}
+td{font-size:12.5px;color:var(--txt);padding:10px 12px;white-space:nowrap;}
+td.r{text-align:right;font-variant-numeric:tabular-nums;font-family:"Barlow Condensed",sans-serif;font-size:13.5px;}
+td.gd{color:var(--gold);font-weight:700;}
+.ptag{font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px;background:#0d1c2e;color:var(--txt2);letter-spacing:.05em;display:inline-block;}
+.mb-wrap{display:flex;align-items:center;gap:7px;}
+.mb{flex:1;height:4px;background:#0d1826;border-radius:99px;overflow:hidden;min-width:44px;}
+.mbf{height:100%;border-radius:99px;}
+
+/* FOOTER */
+footer{text-align:center;padding:18px 0;color:var(--mut);font-size:10.5px;border-top:1px solid var(--bdr);letter-spacing:.06em;}
+
+/* RESPONSIVE */
+@media(max-width:1100px){.kpi-grid{grid-template-columns:repeat(3,1fr);}.cg{grid-template-columns:1fr;}}
+@media(max-width:640px){.kpi-grid{grid-template-columns:repeat(2,1fr);}.wrap{padding:14px;}.hr{display:none;}header{padding:0 14px;height:auto;min-height:64px;flex-wrap:wrap;gap:8px;padding:10px 14px;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hl">
+    <div class="logo-wrap">
+      <img class="logo-img" src="data:image/jpeg;base64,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" alt="Razera">
+    </div>
+    <div class="vl"></div>
+    <div>
+      <div class="htitle">Dashboard Soja 2025/2026</div>
+      <div class="hsub">Razera Agronegócios · Passo Fundo — RS</div>
+    </div>
+  </div>
+  <div class="hr">
+    <span class="pill pg">⚡ Atualizado 04/05/2026</span>
+    <span class="pill pgrn">Safra 25/26</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="sec">Indicadores Gerais da Safra</div>
+
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,#f5a800,#c87e00)"></div>
+      <div class="ki">🌾</div>
+      <div class="kl">Volume Total</div>
+      <div class="kv" style="color:#f5a800">113.762</div>
+      <div class="ks">sacas colhidas (SC)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,#22c55e,#16a34a)"></div>
+      <div class="ki">⚖️</div>
+      <div class="kl">Peso Líquido Total</div>
+      <div class="kv" style="color:#22c55e">6,83 M</div>
+      <div class="ks">quilogramas totais</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,#3b82f6,#2563eb)"></div>
+      <div class="ki">🗺️</div>
+      <div class="kl">Área Total / Colhida</div>
+      <div class="kv" style="color:#3b82f6">1.527 ha</div>
+      <div class="ks">1.517 ha colhidos (99%)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,#a78bfa,#7c3aed)"></div>
+      <div class="ki">📊</div>
+      <div class="kl">Produtividade Média</div>
+      <div class="kv" style="color:#a78bfa">74,9</div>
+      <div class="ks">sc/ha — média geral</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-bar" style="background:linear-gradient(90deg,#f59e0b,#d97706)"></div>
+      <div class="ki">🏆</div>
+      <div class="kl">Melhor Origem</div>
+      <div class="kv" style="color:#f59e0b">86,68</div>
+      <div class="ks">sc/ha — Mattei Sede</div>
+    </div>
+  </div>
+
+  <div class="prog">
+    <div class="pl">Progresso da Colheita</div>
+    <div class="pt"><div class="pf" id="pfill" style="width:0%"></div></div>
+    <div class="pv">99%</div>
+    <div class="pd">1.517 / 1.527 ha</div>
+  </div>
+
+  <div class="sec">Análise de Colheita Diária e Produtividade</div>
+
+  <div class="cg">
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="dot" style="background:#f5a800"></div>Colheita Diária — Soja 2025/2026</div>
+        <div class="filt">
+          <button class="fb on" onclick="setF('kg',this)">KG/dia</button>
+          <button class="fb" onclick="setF('sc',this)">SC/dia</button>
+        </div>
+      </div>
+      <div class="cw"><canvas id="lc"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="ch">
+        <div class="ct"><div class="dot" style="background:#3b82f6"></div>Produtividade por Origem (sc/ha)</div>
+      </div>
+      <div class="cw"><canvas id="bc"></canvas></div>
+    </div>
+  </div>
+
+  <div class="sec">Detalhamento Completo por Origem</div>
+
+  <div class="tcard">
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th>Origem</th><th>Produto</th><th>Colheita</th>
+            <th class="r">Área (ha)</th><th class="r">Vol. SC</th>
+            <th class="r">Vol. KG</th><th class="r">KG/ha</th>
+            <th class="r">SC/ha</th><th>Desempenho</th>
+          </tr>
+        </thead>
+        <tbody id="tb"></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<footer>© 2026 Razera Agronegócios · Passo Fundo, RS · Dashboard Soja 2025/2026 · Atualizado em 04/05/2026</footer>
+
+<script>
+const daily=[
+  {d:"21/03",kg:242029.2,sc:4033.82},{d:"26/03",kg:189313.2,sc:3155.22},
+  {d:"27/03",kg:278347.2,sc:4639.12},{d:"28/03",kg:242159,sc:4035.98},
+  {d:"29/03",kg:223978.2,sc:3732.97},{d:"30/03",kg:247468.2,sc:4124.47},
+  {d:"31/03",kg:189070.8,sc:3151.18},{d:"01/04",kg:151701.08,sc:2528.35},
+  {d:"02/04",kg:185853.32,sc:3097.56},{d:"10/04",kg:241373,sc:4022.88},
+  {d:"11/04",kg:241138,sc:4018.97},{d:"13/04",kg:13244,sc:220.73},
+  {d:"14/04",kg:142974,sc:2382.9},{d:"15/04",kg:176560,sc:2942.67},
+  {d:"16/04",kg:397246.62,sc:6620.78},{d:"17/04",kg:383071.98,sc:6384.53},
+  {d:"18/04",kg:335135.47,sc:5585.59},{d:"19/04",kg:403912.05,sc:6731.87},
+  {d:"20/04",kg:277187.08,sc:4619.78},{d:"21/04",kg:9281,sc:154.68},
+  {d:"22/04",kg:163772.7,sc:2729.55},{d:"23/04",kg:90115.85,sc:1501.93},
+  {d:"27/04",kg:297859,sc:4964.32},{d:"28/04",kg:219631,sc:3660.52},
+  {d:"29/04",kg:326597.5,sc:5443.29},{d:"30/04",kg:134230,sc:2237.17},
+  {d:"01/05",kg:45392,sc:756.53},{d:"04/05",kg:2246,sc:37.43}
+];
+const summary=[
+  {o:"Baidir",p:"56I59",dt:"30/03",kg:107430.6,sc:1790.51,a:27.5,kgh:3906.57,sch:65.11},
+  {o:"Bitencurt",p:"Neo560",dt:"03/04",kg:224992.2,sc:3749.87,a:45,kgh:4999.83,sch:83.33},
+  {o:"Mattei Sede",p:"Neo560",dt:"14/04",kg:582508,sc:9708.47,a:112,kgh:5200.96,sch:86.68},
+  {o:"Silo",p:"Neo560",dt:"10/04",kg:305887.8,sc:5098.13,a:70,kgh:4369.83,sch:72.83},
+  {o:"Veneza Sede",p:"Neo560",dt:"22/03",kg:244378.8,sc:4072.98,a:70,kgh:3491.13,sch:58.19},
+  {o:"Veneza Matos",p:"Neo560",dt:"29/03",kg:786898.8,sc:13114.98,a:170,kgh:4628.82,sch:77.15},
+  {o:"Zonta Coxilha",p:"Neo560",dt:"31/03",kg:311166,sc:5186.1,a:75,kgh:3889.58,sch:69.15},
+  {o:"Zonta Marau",p:"56I59",dt:"05/04",kg:789533.4,sc:13158.89,a:170,kgh:4644.31,sch:77.41},
+  {o:"Zonta Sede",p:"Zeus",dt:"14/04",kg:190189,sc:3169.82,a:45,kgh:4226.42,sch:70.44},
+  {o:"Ana Gobbi",p:"Zeus",dt:"16/04",kg:234502.17,sc:3908.37,a:55,kgh:4263.68,sch:71.06},
+  {o:"Mattei Velho",p:"56I59",dt:"19/04",kg:291949.21,sc:4865.82,a:65,kgh:4491.53,sch:74.86},
+  {o:"Moura",p:"Neo560",dt:"18/04",kg:598216,sc:9970.27,a:130,kgh:4601.66,sch:76.69},
+  {o:"Graziotin",p:"Zeus",dt:"20/04",kg:485784.44,sc:8096.41,a:100,kgh:4857.84,sch:80.96},
+  {o:"Area Nova",p:"Titanium",dt:"01/05",kg:739226.28,sc:12321,a:164,kgh:4507.48,sch:75.12},
+  {o:"Biotrigo",p:"Titanium",dt:"20/04",kg:336666.34,sc:5611.11,a:71,kgh:4741.78,sch:79.00},
+  {o:"Zonta 105",p:"Zeus",dt:"29/04",kg:485567.05,sc:8092.78,a:105,kgh:4624.45,sch:77.07},
+  {o:"Calafat",p:"15B99",dt:"30/04",kg:87051,sc:1450.85,a:32.5,kgh:2678.49,sch:44.64}
+];
+const maxSch=Math.max(...summary.map(r=>r.sch));
+let cur="kg",lC,bC;
+const fmt=(n,d=0)=>n.toLocaleString("pt-BR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const tipCfg={backgroundColor:"#0d1117",titleColor:"#f5a800",bodyColor:"#b8cde0",borderColor:"rgba(245,168,0,.25)",borderWidth:1};
+
+function buildLine(){
+  const ctx=document.getElementById("lc").getContext("2d");
+  const g=ctx.createLinearGradient(0,0,0,228);
+  g.addColorStop(0,"rgba(245,168,0,.4)");g.addColorStop(1,"rgba(245,168,0,.02)");
+  if(lC)lC.destroy();
+  lC=new Chart(ctx,{
+    type:"line",
+    data:{labels:daily.map(d=>d.d),datasets:[{
+      data:daily.map(d=>cur==="kg"?d.kg:d.sc),
+      borderColor:"#f5a800",backgroundColor:g,tension:0.4,fill:true,
+      pointRadius:3,pointBackgroundColor:"#f5a800",
+      pointBorderColor:"#07090f",pointBorderWidth:2,borderWidth:2.5
+    }]},
+    options:{
+      plugins:{legend:{display:false},tooltip:{...tipCfg,callbacks:{label:c=>cur==="kg"?fmt(c.raw)+" kg":fmt(c.raw,2)+" sc"}}},
+      scales:{
+        x:{ticks:{color:"#4a6080",font:{size:9,family:"Barlow"},maxTicksLimit:14},grid:{color:"rgba(28,42,62,.5)"}},
+        y:{ticks:{color:"#4a6080",font:{size:9,family:"Barlow"},callback:v=>cur==="kg"?(v>=1000?(v/1000).toFixed(0)+"k":v):fmt(v)},grid:{color:"rgba(28,42,62,.5)"}}
+      },
+      maintainAspectRatio:false
+    }
+  });
+}
+
+function buildBar(){
+  const ctx=document.getElementById("bc").getContext("2d");
+  const d=[...summary].sort((a,b)=>b.sch-a.sch);
+  const cols=d.map(r=>r.sch>=83?"#f5a800":r.sch>=75?"#22c55e":r.sch>=65?"#3b82f6":"#a78bfa");
+  if(bC)bC.destroy();
+  bC=new Chart(ctx,{
+    type:"bar",
+    data:{labels:d.map(r=>r.o.length>14?r.o.slice(0,13)+"…":r.o),datasets:[{data:d.map(r=>r.sch),backgroundColor:cols,borderRadius:4,borderSkipped:false}]},
+    options:{
+      plugins:{legend:{display:false},tooltip:{...tipCfg,callbacks:{label:c=>c.raw.toFixed(2)+" sc/ha"}}},
+      indexAxis:"y",
+      scales:{
+        x:{ticks:{color:"#4a6080",font:{size:9}},grid:{color:"rgba(28,42,62,.5)"}},
+        y:{ticks:{color:"#b8cde0",font:{size:9,weight:"600",family:"Barlow"}},grid:{display:false}}
+      },
+      maintainAspectRatio:false
+    }
+  });
+}
+
+function buildTable(){
+  document.getElementById("tb").innerHTML=summary.map(r=>{
+    const pct=Math.round((r.sch/maxSch)*100);
+    const bc=r.sch>=83?"#f5a800":r.sch>=75?"#22c55e":r.sch>=65?"#3b82f6":"#a78bfa";
+    return `<tr>
+      <td style="font-weight:700;color:#fff">${r.o}</td>
+      <td><span class="ptag">${r.p}</span></td>
+      <td style="color:#4a6080;font-size:12px">${r.dt}/2026</td>
+      <td class="r">${fmt(r.a)}</td>
+      <td class="r">${fmt(r.sc,2)}</td>
+      <td class="r">${fmt(r.kg,2)}</td>
+      <td class="r">${fmt(r.kgh,2)}</td>
+      <td class="r gd">${r.sch.toFixed(2)}</td>
+      <td style="width:130px"><div class="mb-wrap">
+        <div class="mb"><div class="mbf" style="width:${pct}%;background:${bc}"></div></div>
+        <span style="font-size:9px;color:#4a6080;width:28px;text-align:right">${pct}%</span>
+      </div></td>
+    </tr>`;
+  }).join("");
+}
+
+function setF(f,btn){
+  cur=f;
+  document.querySelectorAll(".fb").forEach(b=>b.classList.remove("on"));
+  btn.classList.add("on");buildLine();
+}
+
+setTimeout(()=>{document.getElementById("pfill").style.width="99%";},300);
+buildLine();buildBar();buildTable();
+</script>
+</body>
+</html>
